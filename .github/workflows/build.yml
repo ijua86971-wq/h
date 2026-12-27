@@ -15,8 +15,8 @@ jobs:
       - name: Unzip the mod
         run: |
           set -euo pipefail
-          unzip -o starling-studio.zip -d "$RUNNER_TEMP/unzipped"
-          cp -r "$RUNNER_TEMP/unzipped/starling-studio/src" "$RUNNER_TEMP/unzipped/starling-studio/assets" .
+          unzip -o gatils.zip -d "$RUNNER_TEMP/unzipped"
+          cp -r "$RUNNER_TEMP/unzipped/gatils/src" "$RUNNER_TEMP/unzipped/gatils/assets" .
       - name: Install the Sunrise mod tool (checks Sunrise's signature)
         run: |
           set -euo pipefail
@@ -43,17 +43,17 @@ jobs:
       - name: Make the project and add the mod
         run: |
           set -euo pipefail
-          cargo sunrise-mod new starling_studio --template native --sunrise "$SUNRISE_BUILD"
-          rm -rf starling_studio/src starling_studio/assets
-          cp -r src assets starling_studio/
-          sed -i 's/^side = .*/side = "both"/; s/^description = .*/description = "Stretch, FOV, textures, practice bot and replay. Tap Left Shift."/' starling_studio/sunrise-mod.toml
+          cargo sunrise-mod new gatils --template native --sunrise "$SUNRISE_BUILD"
+          rm -rf gatils/src gatils/assets
+          cp -r src assets gatils/
+          sed -i 's/^side = .*/side = "both"/; s/^description = .*/description = "Visuals, speed settings and crystal practice. Press Insert."/' gatils/sunrise-mod.toml
       - name: Check, test and build
-        working-directory: starling_studio
+        working-directory: gatils
         run: |
           cargo sunrise-mod check
           cargo test
           cargo sunrise-mod build
       - uses: actions/upload-artifact@v4
         with:
-          name: starling_studio
-          path: starling_studio/target/sunrise-mod/*.smod
+          name: gatils
+          path: gatils/target/sunrise-mod/*.smod
