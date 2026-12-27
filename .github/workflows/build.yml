@@ -2,10 +2,10 @@ name: Build mod
 on:
   push:
   workflow_dispatch:
-    inputs:
-      sunrise:
-        description: "Sunrise build to make the mod for (empty = current Nightly)"
-        required: false
+
+env:
+  # The Sunrise build the mod is made for (3 December 2026).
+  SUNRISE_BUILD: 814d486a73389a36d02a4e5b1e04e43edd13a439
 
 jobs:
   build:
@@ -23,9 +23,7 @@ jobs:
           BASE=https://github.com/sunrise-org/sunrise/releases/download
           KEY=r53xb3cuafGxZSicLz06KC+xXp9NJdPH8snNmXo5pAc=
           TOOL=tool-x86_64-unknown-linux-gnu.tar.xz
-          COMMIT=$(curl -fsSL "$BASE/nightly/sdk.json" | sed -n 's/.*"commit": *"\([0-9a-f]\{40\}\)".*/\1/p' | head -n 1)
-          RELEASE=sdk-$COMMIT
-          src=$PWD
+          RELEASE=sdk-$SUNRISE_BUILD
           cd "$(mktemp -d)"
           curl -fsSLO "$BASE/$RELEASE/$TOOL"
           curl -fsSLO "$BASE/$RELEASE/SHA256SUMS"
@@ -43,11 +41,9 @@ jobs:
           install -Dm755 cargo-sunrise-mod "$HOME/.local/bin/cargo-sunrise-mod"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Make the project and add the mod
-        env:
-          SUNRISE: ${{ inputs.sunrise }}
         run: |
           set -euo pipefail
-          cargo sunrise-mod new starling_studio --template native ${SUNRISE:+--sunrise "$SUNRISE"}
+          cargo sunrise-mod new starling_studio --template native --sunrise "$SUNRISE_BUILD"
           rm -rf starling_studio/src starling_studio/assets
           cp -r src assets starling_studio/
           sed -i 's/^side = .*/side = "both"/; s/^description = .*/description = "Stretch, FOV, textures, practice bot and replay. Tap Left Shift."/' starling_studio/sunrise-mod.toml
